@@ -1,78 +1,62 @@
-# Frida's Memorial Clinic
+# Frida's Memorial Clinic: Hospital Website
 
-A web application project built with React and Vite. The repository contains the frontend source code and configuration for local development and production builds.
+**A responsive, multi-page website for a fictional hospital, built with React 19, Vite and Bootstrap 5, and deployed automatically to GitHub Pages.**
 
-## Technology Stack
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+![React Router](https://img.shields.io/badge/React%20Router-7-CA4245?logo=reactrouter&logoColor=white)
+![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222222?logo=githubpages&logoColor=white)
 
-- React 19
-- Vite 7
-- React Router
-- Bootstrap 5
-- React Icons
-- AOS (Animate On Scroll)
-- ESLint
+**Live site:** https://slimjoey56.github.io/FrIda-s-Memorial-Clinic-/
 
-## Getting Started
+## Features
 
-### Requirements
+- **Four pages** with client-side routing: Home, Services, About and Contact
+- **Services grid** of six departments (General Medicine, Paediatrics, Surgery, Internal Medicine, Ultrasound & Imaging, 24/7 Pharmacy), stored as data and displayed by one reusable `ServiceCard` component
+- **Accessible detail modal:** an `aria-modal` dialog that closes on Escape or a click outside it, and locks page scrolling while open
+- **Scroll animations** with AOS, and each page opens scrolled to the top
+- **Responsive layout** from mobile to desktop using Bootstrap's grid
+- **Contact / appointment form** with HTML5 validation (front end only; nothing is sent to a server)
 
-- Node.js
-- npm
+## Engineering
 
-### Install dependencies
+- Component-based structure: `Topbar`, `NavBar`, `Hero`, `ServicesGrid`, `ServiceCard`, `Footer`
+- Content kept separate from layout (`src/data/services.js`)
+- ESLint with React Hooks rules
+- **CI/CD:** on every push to `main`, GitHub Actions installs dependencies, lints, builds with Vite and publishes `dist/` to GitHub Pages
+
+## Run locally
 
 ```bash
+git clone https://github.com/Slimjoey56/FrIda-s-Memorial-Clinic-.git
+cd FrIda-s-Memorial-Clinic-
 npm install
+npm run dev       # development server
+npm run build     # production build in dist/
+npm run lint      # code quality checks
 ```
 
-### Run the development server
-
-```bash
-npm run dev
-```
-
-Vite will print the local development URL in the terminal.
-
-### Create a production build
-
-```bash
-npm run build
-```
-
-### Preview the production build
-
-```bash
-npm run preview
-```
-
-### Run lint checks
-
-```bash
-npm run lint
-```
-
-## Project Structure
+## Project structure
 
 ```text
-.
-├── public/
-├── src/
-├── index.html
-├── package.json
-├── package-lock.json
-├── vite.config.js
-└── eslint.config.js
+src/
+├── components/   # NavBar, Hero, ServiceCard, ServicesGrid, Footer, ...
+├── pages/        # Home, Services, About, Contact
+├── data/         # services content
+├── App.jsx       # routes
+└── main.jsx      # entry point (router, Bootstrap, AOS)
 ```
 
-## Development Notes
+## Next steps
 
-The project is configured as a client-side React application. Review the source code for the current page structure, navigation, and implemented functionality. Do not enter real patient or confidential health information into a development instance.
+- Connect the appointment form to a backend or form service
+- A detailed page for each department
+- Automated accessibility checks (axe) in CI
 
-## Status
-
-This README describes the verified framework, dependencies, and available npm scripts. It does not make claims about clinical validation, regulatory compliance, or production deployment.
+The clinic is fictional and the site is a portfolio project. Don't enter real patient information.
 
 ## Author
 
-Jehosaphat Brobbey Impiani  
-[GitHub profile](https://github.com/Slimjoey56)
+**Jehosaphat Brobbey Impiani**
+[GitHub](https://github.com/Slimjoey56) · [LinkedIn](https://www.linkedin.com/in/jehosaphat-brobbey-impiani-9797b8252/)

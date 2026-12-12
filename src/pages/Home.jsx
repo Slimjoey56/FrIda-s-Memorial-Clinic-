@@ -14,7 +14,7 @@ export default function Home(){
               <h2 className="section-title">Our Services</h2>
               <p className="text-secondary mb-0">Integrated care across key specialties.</p>
             </div>
-            <a href="/services" className="btn btn-outline-primary">See all</a>
+            <a href="#/services" className="btn btn-outline-primary">See all</a>
           </div>
           <ServicesGrid limit={6}/>
         </div>
@@ -29,7 +29,7 @@ export default function Home(){
               <p className="text-secondary mb-0">Call our front desk or use the contact form to request a slot. Emergencies are prioritized.</p>
             </div>
             <div className="col-lg-4 text-lg-end" data-aos="fade-left">
-              <a href="/contact" className="btn btn-primary btn-lg">Request now</a>
+              <a href="#/contact" className="btn btn-primary btn-lg">Request now</a>
             </div>
           </div>
         </div>

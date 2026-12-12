@@ -6,8 +6,7 @@ export default function ServiceCard({
   title, 
   desc, 
   img, 
-  link,
-  additionalDetails = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
+  additionalDetails
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -147,11 +146,13 @@ export default function ServiceCard({
                 {/* Description */}
                 <p className="modal-description">{desc}</p>
 
-                {/* Additional Details */}
-                <div className="modal-details">
-                  <h5 className="modal-section-title">Detailed Information</h5>
-                  <p className="modal-details-text">{additionalDetails}</p>
-                </div>
+                {/* Additional Details (only shown when provided) */}
+                {additionalDetails && (
+                  <div className="modal-details">
+                    <h5 className="modal-section-title">Detailed Information</h5>
+                    <p className="modal-details-text">{additionalDetails}</p>
+                  </div>
+                )}
 
                 {/* Features */}
                 <div className="features-section">

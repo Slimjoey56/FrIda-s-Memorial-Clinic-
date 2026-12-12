@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.idea/
+__pycache__/
+*.pyc
+*.iml
+.ipynb_checkpoints/
+.venv/

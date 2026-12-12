@@ -11,7 +11,7 @@ export default function Hero(){
             </p>
             <div className="d-flex gap-3 mt-4">
               <a href="#book" className="btn btn-primary btn-lg px-4">Book Appointment</a>
-              <a href="/services" className="btn btn-outline-primary btn-lg px-4">Explore Services</a>
+              <a href="#/services" className="btn btn-outline-primary btn-lg px-4">Explore Services</a>
             </div>
           </div>
 
