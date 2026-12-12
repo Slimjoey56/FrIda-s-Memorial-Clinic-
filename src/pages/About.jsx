@@ -1,6 +1,7 @@
-export default function About(){
+/** About page: the clinic's mission and commitments. */
+export default function About() {
   return (
-    <main className="py-5" style={{paddingTop:'7rem'}}>
+    <main className="page">
       <div className="container">
         <header className="mb-4">
           <h1 className="section-title">About Us</h1>
@@ -13,7 +14,7 @@ export default function About(){
           <div className="col-lg-6" data-aos="fade-up">
             <img
               src="https://images.unsplash.com/photo-1586773860383-dab5f6bbaed8?q=80&w=1600&auto=format&fit=crop"
-              alt="Hospital exterior"
+              alt="Exterior of the clinic building"
               className="w-100 rounded-4 shadow"
               loading="lazy"
             />

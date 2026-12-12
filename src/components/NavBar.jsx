@@ -1,136 +1,82 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { LOGO_SRC, NAV_LINKS, SITE } from '../config/site.js';
 
+/** Bootstrap's `lg` breakpoint, below which the menu collapses. */
+const MOBILE_BREAKPOINT_PX = 992;
+
+/**
+ * Fixed navigation bar with a collapsible menu on mobile.
+ *
+ * The collapse state is managed in React rather than through Bootstrap's
+ * JavaScript plugin, so the menu closes reliably after navigation and when the
+ * user taps outside it.
+ */
 export default function NavBar() {
-  const location = useLocation();
-  const [isNavOpen, setIsNavOpen] = useState(false);
+  const { pathname } = useLocation();
+  const [isOpen, setIsOpen] = useState(false);
+  const navRef = useRef(null);
 
-  // Close navbar when route changes
+  // Close the mobile menu after every route change.
   useEffect(() => {
-    setIsNavOpen(false);
-  }, [location.pathname]);
+    setIsOpen(false);
+  }, [pathname]);
 
-  // Toggle navbar
-  const toggleNav = () => {
-    setIsNavOpen(!isNavOpen);
-  };
-
-  // Close navbar on nav link click (mobile only)
-  const handleNavLinkClick = () => {
-    if (window.innerWidth < 992) {
-      setIsNavOpen(false);
-    }
-  };
-
-  // Close navbar when clicking outside (optional)
+  // While the menu is open, close it when the user clicks anywhere outside it.
   useEffect(() => {
+    if (!isOpen) return undefined;
+
     const handleClickOutside = (event) => {
-      const navbar = document.querySelector('.navbar');
-      if (navbar && !navbar.contains(event.target) && isNavOpen) {
-        setIsNavOpen(false);
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setIsOpen(false);
       }
     };
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  }, [isOpen]);
 
-    if (isNavOpen) {
-      document.addEventListener('click', handleClickOutside);
-    }
+  const closeOnMobile = () => {
+    if (window.innerWidth < MOBILE_BREAKPOINT_PX) setIsOpen(false);
+  };
 
-    return () => {
-      document.removeEventListener('click', handleClickOutside);
-    };
-  }, [isNavOpen]);
+  const linkClass = ({ isActive }) =>
+    `nav-link px-3 py-2 rounded-2 ${isActive ? 'text-primary fw-semibold' : ''}`;
 
   return (
-    <nav 
-      className="navbar navbar-expand-lg bg-white shadow-sm"
-      style={{
-        position: 'fixed',
-        top: '48px',
-        left: '0',
-        right: '0',
-        width: '100%',
-        zIndex: 1020,
-        borderBottom: '1px solid #e9ecef'
-      }}
-    >
+    <nav ref={navRef} className="navbar navbar-expand-lg bg-white shadow-sm site-navbar">
       <div className="container-fluid px-3 px-md-4">
         <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-          <img src="/logo.svg" width="26" height="26" alt="Hospital logo"/>
-          <span className="fw-bold text-primary d-none d-sm-inline">Frida Memorial Clinic</span>
-          <span className="fw-bold text-primary d-inline d-sm-none">Frida Memorial</span>
+          <img src={LOGO_SRC} width="26" height="26" alt="" />
+          <span className="fw-bold text-primary d-none d-sm-inline">{SITE.name}</span>
+          <span className="fw-bold text-primary d-inline d-sm-none">{SITE.shortName}</span>
         </Link>
-        
+
         <button
-          className={`navbar-toggler border-0 p-1 ${!isNavOpen ? 'collapsed' : ''}`}
+          className={`navbar-toggler border-0 p-1 ${isOpen ? '' : 'collapsed'}`}
           type="button"
-          onClick={toggleNav}
-          aria-controls="nav"
-          aria-expanded={isNavOpen}
+          onClick={() => setIsOpen((open) => !open)}
+          aria-controls="main-nav"
+          aria-expanded={isOpen}
           aria-label="Toggle navigation"
-          style={{ fontSize: '1.1rem' }}
         >
-          <span className="navbar-toggler-icon"></span>
+          <span className="navbar-toggler-icon" />
         </button>
-        
-        <div 
-          className={`collapse navbar-collapse ${isNavOpen ? 'show' : ''}`}
-          id="nav"
-        >
+
+        <div id="main-nav" className={`collapse navbar-collapse ${isOpen ? 'show' : ''}`}>
           <ul className="navbar-nav ms-auto mb-2 mb-lg-0 gap-lg-1">
-            <li className="nav-item">
-              <NavLink 
-                className={({ isActive }) => 
-                  `nav-link px-3 py-2 rounded-2 ${isActive ? 'text-primary fw-semibold' : ''}`
-                } 
-                to="/"
-                onClick={handleNavLinkClick}
-              >
-                Home
-              </NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink 
-                className={({ isActive }) => 
-                  `nav-link px-3 py-2 rounded-2 ${isActive ? 'text-primary fw-semibold' : ''}`
-                } 
-                to="/services"
-                onClick={handleNavLinkClick}
-              >
-                Services
-              </NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink 
-                className={({ isActive }) => 
-                  `nav-link px-3 py-2 rounded-2 ${isActive ? 'text-primary fw-semibold' : ''}`
-                } 
-                to="/about"
-                onClick={handleNavLinkClick}
-              >
-                About
-              </NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink 
-                className={({ isActive }) => 
-                  `nav-link px-3 py-2 rounded-2 ${isActive ? 'text-primary fw-semibold' : ''}`
-                } 
-                to="/contact"
-                onClick={handleNavLinkClick}
-              >
-                Contact
-              </NavLink>
-            </li>
+            {NAV_LINKS.map(({ to, label }) => (
+              <li className="nav-item" key={to}>
+                {/* `end` stops "/" from also matching every other route. */}
+                <NavLink className={linkClass} to={to} end={to === '/'} onClick={closeOnMobile}>
+                  {label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
           <div className="ms-lg-3 mt-2 mt-lg-0">
-            <a 
-              href="#book" 
-              className="btn btn-primary btn-sm w-100 w-lg-auto"
-              style={{ minWidth: '140px' }}
-              onClick={handleNavLinkClick}
-            >
+            <Link to="/contact" className="btn btn-primary btn-sm w-100 book-button" onClick={closeOnMobile}>
               Book Appointment
-            </a>
+            </Link>
           </div>
         </div>
       </div>

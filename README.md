@@ -17,12 +17,14 @@
 - **Accessible detail modal:** an `aria-modal` dialog that closes on Escape or a click outside it, and locks page scrolling while open
 - **Scroll animations** with AOS, and each page opens scrolled to the top
 - **Responsive layout** from mobile to desktop using Bootstrap's grid
-- **Contact / appointment form** with HTML5 validation (front end only; nothing is sent to a server)
+- **Contact / appointment form**: a controlled React form with HTML5 validation and a confirmation message (front end only; nothing is sent to a server)
+- **404 page** for unknown URLs
 
 ## Engineering
 
 - Component-based structure: `Topbar`, `NavBar`, `Hero`, `ServicesGrid`, `ServiceCard`, `Footer`
-- Content kept separate from layout (`src/data/services.js`)
+- Content kept separate from layout: departments in `src/data/services.js`, contact details and navigation in `src/config/site.js`
+- PropTypes on reusable components, plus accessible markup (labelled form fields, keyboard-closable dialog, `aria` attributes)
 - ESLint with React Hooks rules
 - **CI/CD:** on every push to `main`, GitHub Actions installs dependencies, lints, builds with Vite and publishes `dist/` to GitHub Pages
 
@@ -44,6 +46,7 @@ src/
 ├── components/   # NavBar, Hero, ServiceCard, ServicesGrid, Footer, ...
 ├── pages/        # Home, Services, About, Contact
 ├── data/         # services content
+├── config/       # clinic details and navigation links
 ├── App.jsx       # routes
 └── main.jsx      # entry point (router, Bootstrap, AOS)
 ```

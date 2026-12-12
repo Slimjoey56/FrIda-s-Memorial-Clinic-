@@ -1,186 +1,147 @@
-import { useState, useEffect } from 'react';
-//import './ServiceCard.css'; // your existing CSS file for the card
-import './OverlayModal.css'; // the new CSS file for the modal
+import { useEffect, useState } from 'react';
+import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
+import { BsCheckCircleFill, BsTelephone } from 'react-icons/bs';
+import './ServiceCard.css';
 
-export default function ServiceCard({ 
-  title, 
-  desc, 
-  img, 
-  additionalDetails
-}) {
-  const [isExpanded, setIsExpanded] = useState(false);
+/** Benefits listed in every department's detail modal. */
+const FEATURES = [
+  'Professional consultation',
+  '24/7 support availability',
+  'Follow-up services',
+  'Certified specialists',
+  'Modern equipment',
+  'Comprehensive reports',
+];
 
-  // Prevent background scrolling when modal is open
+/**
+ * Locks page scrolling while `active` is true, then restores the exact scroll
+ * position. Setting `position: fixed` on <body> is the most reliable way to stop
+ * background scrolling on iOS Safari, but it jumps the page to the top, so the
+ * offset is saved and re-applied on cleanup.
+ */
+function useScrollLock(active) {
   useEffect(() => {
-    if (isExpanded) {
-      // Store current scroll position
-      const scrollY = window.scrollY;
-      
-      // Apply styles to prevent scrolling
-      document.body.style.position = 'fixed';
-      document.body.style.top = `-${scrollY}px`;
-      document.body.style.width = '100%';
-      document.body.style.overflow = 'hidden';
-      
-      // Store scroll position for restoration
-      document.body.setAttribute('data-scroll-y', scrollY.toString());
-      
-      // Prevent scrolling on html element as well (for some browsers)
-      document.documentElement.style.overflow = 'hidden';
-      
-      return () => {
-        // Restore scrolling when component unmounts or modal closes
-        const scrollY = document.body.getAttribute('data-scroll-y');
-        
-        document.body.style.position = '';
-        document.body.style.top = '';
-        document.body.style.width = '';
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-        
-        // Restore scroll position
-        if (scrollY) {
-          window.scrollTo(0, parseInt(scrollY, 10));
-        }
-        
-        document.body.removeAttribute('data-scroll-y');
-      };
-    }
-  }, [isExpanded]);
+    if (!active) return undefined;
 
-  const handleToggle = (e) => {
-    e.preventDefault();
-    setIsExpanded(!isExpanded);
-  };
+    const scrollY = window.scrollY;
+    const { body, documentElement } = document;
+    Object.assign(body.style, { position: 'fixed', top: `-${scrollY}px`, width: '100%', overflow: 'hidden' });
+    documentElement.style.overflow = 'hidden';
 
-  const handleOverlayClick = (e) => {
-    if (e.target === e.currentTarget) {
-      setIsExpanded(false);
-    }
-  };
-
-  // Handle keyboard navigation (ESC key to close)
-  useEffect(() => {
-    const handleEscapeKey = (e) => {
-      if (e.key === 'Escape' && isExpanded) {
-        setIsExpanded(false);
-      }
+    return () => {
+      Object.assign(body.style, { position: '', top: '', width: '', overflow: '' });
+      documentElement.style.overflow = '';
+      window.scrollTo(0, scrollY);
     };
+  }, [active]);
+}
 
-    if (isExpanded) {
-      document.addEventListener('keydown', handleEscapeKey);
-      return () => {
-        document.removeEventListener('keydown', handleEscapeKey);
-      };
-    }
-  }, [isExpanded]);
+/**
+ * Card summarising one department. "Read more" opens an accessible full-screen
+ * modal with details and a call to action.
+ */
+export default function ServiceCard({ id, title, desc, img, details }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const titleId = `service-${id}-title`;
 
-  // Features data for the modal
-  const features = [
-    { icon: "bi-check-circle-fill", text: "Professional consultation" },
-    { icon: "bi-check-circle-fill", text: "24/7 support availability" },
-    { icon: "bi-check-circle-fill", text: "Follow-up services" },
-    { icon: "bi-check-circle-fill", text: "Certified specialists" },
-    { icon: "bi-check-circle-fill", text: "Modern equipment" },
-    { icon: "bi-check-circle-fill", text: "Comprehensive reports" }
-  ];
+  useScrollLock(isOpen);
+
+  // Close the modal on Escape, matching standard dialog behaviour.
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  // Clicks on the dimmed backdrop close the modal; clicks inside it don't.
+  const handleOverlayClick = (event) => {
+    if (event.target === event.currentTarget) setIsOpen(false);
+  };
 
   return (
     <>
-      {/* Original Card - Keep your existing styling */}
-      <div className="card service-card h-100" data-aos="fade-up">
-        <img src={img} alt={title} className="thumb" loading="lazy"/>
+      <div id={id} className="card service-card h-100" data-aos="fade-up">
+        <img src={img} alt="" className="thumb" loading="lazy" />
         <div className="card-body">
           <h5 className="card-title mb-2">{title}</h5>
           <p className="card-text text-secondary">{desc}</p>
-          
-          <a 
-            className="stretched-link text-primary" 
-            href="#" 
-            onClick={handleToggle}
-            aria-label={`Read more about ${title}`}
+          {/* A button, not a link: it opens a dialog rather than navigating. */}
+          <button
+            type="button"
+            className="btn btn-link p-0 stretched-link text-primary text-decoration-none"
+            onClick={() => setIsOpen(true)}
+            aria-haspopup="dialog"
           >
-            Read More →
-          </a>
+            Read more <span aria-hidden="true">→</span>
+            <span className="visually-hidden"> about {title}</span>
+          </button>
         </div>
       </div>
 
-      {/* Beautiful Full Screen Overlay Modal */}
-      {isExpanded && (
-        <div 
-          className="modal-overlay" 
+      {isOpen && (
+        <div
+          className="modal-overlay"
           onClick={handleOverlayClick}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="modal-title"
+          aria-labelledby={titleId}
         >
-          <div className="modal-container" onClick={(e) => e.stopPropagation()}>
-            
-            {/* Close Button */}
+          <div className="modal-container">
             <button
               className="modal-close-btn"
-              onClick={handleToggle}
-              aria-label="Close modal"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close"
               type="button"
+              autoFocus
             >
               ✕
             </button>
 
-            {/* Modal Content */}
             <div className="modal-content-wrapper">
               <div className="modal-content">
-                
-                {/* Hero Image */}
                 <div className="modal-image-container">
-                  <img 
-                    src={img} 
-                    alt={title} 
-                    className="modal-image"
-                  />
-                  <div className="modal-image-overlay"></div>
+                  <img src={img} alt="" className="modal-image" />
+                  <div className="modal-image-overlay" />
                 </div>
 
-                {/* Title */}
-                <h2 id="modal-title" className="modal-title">{title}</h2>
-
-                {/* Description */}
+                <h2 id={titleId} className="modal-title">{title}</h2>
                 <p className="modal-description">{desc}</p>
 
-                {/* Additional Details (only shown when provided) */}
-                {additionalDetails && (
+                {details && (
                   <div className="modal-details">
                     <h5 className="modal-section-title">Detailed Information</h5>
-                    <p className="modal-details-text">{additionalDetails}</p>
+                    <p className="modal-details-text">{details}</p>
                   </div>
                 )}
 
-                {/* Features */}
                 <div className="features-section">
-                  <h5 className="modal-section-title">Key Features & Benefits</h5>
-                  <div className="features-grid">
-                    {features.map((feature, index) => (
-                      <div key={index} className="feature-item">
-                        <i className={`bi ${feature.icon} feature-icon`} aria-hidden="true"></i>
-                        <p className="feature-text">{feature.text}</p>
-                      </div>
+                  <h5 className="modal-section-title">Key Features &amp; Benefits</h5>
+                  <ul className="features-grid list-unstyled">
+                    {FEATURES.map((feature) => (
+                      <li key={feature} className="feature-item">
+                        <BsCheckCircleFill className="feature-icon" aria-hidden="true" />
+                        <p className="feature-text">{feature}</p>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                {/* Contact/Action Section */}
                 <div className="contact-section">
                   <div className="contact-content">
                     <div className="contact-info">
                       <h6>Ready to get started?</h6>
                       <p>Contact us today to schedule your appointment</p>
                     </div>
-                    <button className="contact-btn" type="button">
-                      <i className="bi bi-telephone" aria-hidden="true"></i>
+                    <Link to="/contact" className="contact-btn" onClick={() => setIsOpen(false)}>
+                      <BsTelephone aria-hidden="true" />
                       Contact Us
-                    </button>
+                    </Link>
                   </div>
                 </div>
-                
               </div>
             </div>
           </div>
@@ -189,3 +150,11 @@ export default function ServiceCard({
     </>
   );
 }
+
+ServiceCard.propTypes = {
+  id: PropTypes.string.isRequired,
+  title: PropTypes.string.isRequired,
+  desc: PropTypes.string.isRequired,
+  img: PropTypes.string.isRequired,
+  details: PropTypes.string,
+};
