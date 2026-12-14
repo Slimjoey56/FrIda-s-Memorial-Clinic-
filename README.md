@@ -8,7 +8,7 @@
 ![React Router](https://img.shields.io/badge/React%20Router-7-CA4245?logo=reactrouter&logoColor=white)
 ![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222222?logo=githubpages&logoColor=white)
 
-**Live site:** https://slimjoey56.github.io/FrIda-s-Memorial-Clinic-/
+**Live site:** https://slimjoey56.github.io/fridas-memorial-clinic/
 
 ## Features
 
@@ -31,8 +31,8 @@
 ## Run locally
 
 ```bash
-git clone https://github.com/Slimjoey56/FrIda-s-Memorial-Clinic-.git
-cd FrIda-s-Memorial-Clinic-
+git clone https://github.com/Slimjoey56/fridas-memorial-clinic.git
+cd fridas-memorial-clinic
 npm install
 npm run dev       # development server
 npm run build     # production build in dist/
